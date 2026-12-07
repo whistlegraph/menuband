@@ -1257,9 +1257,13 @@ final class MenuBandPopoverViewController: NSViewController {
             trackingMode: .selectOne,
             target: self,
             action: #selector(instrumentChanged(_:)))
-        instrumentPicker.controlSize = .small
+        instrumentPicker.controlSize = .large
         instrumentPicker.segmentDistribution = .fillEqually
-        instrumentPicker.font = NSFont.systemFont(ofSize: 11, weight: .medium)
+        instrumentPicker.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+        for (i, instrument) in MenuBandInstrument.allCases.enumerated() {
+            instrumentPicker.setImage(InstrumentGlyphs.image(for: instrument), forSegment: i)
+            instrumentPicker.setImageScaling(.scaleNone, forSegment: i)
+        }
         instrumentPicker.toolTip = "Instrument — what the menu bar draws and which keys play. The voice is separate."
         instrumentPicker.translatesAutoresizingMaskIntoConstraints = false
         instrumentSegment = instrumentPicker
@@ -1272,13 +1276,12 @@ final class MenuBandPopoverViewController: NSViewController {
         instrumentPicker.widthAnchor.constraint(equalTo: stack.widthAnchor,
                                                 constant: -16).isActive = true
 
-        // Under-board row: [ABC][Air ……]  ·  [Juke][🎧][⏺]
-        underBoardRow.addArrangedSubview(abcCheckbox)
-#if !MAC_APP_STORE
+        // Under-board row: [Air ……]  ·  [Juke][🎧][⏺]. The ABC toggle left
+        // the popover 2026-12-01; the layer itself (abcLayerEnabled) stays.
+        // Air is noise on Menu Band's own engine, so the store build has it too.
         if let menuBand {
             underBoardRow.addArrangedSubview(MenuBandAirView(control: menuBand.ambientAir))
         }
-#endif
         let underBoardSpacer = NSView()
         underBoardSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         underBoardRow.addArrangedSubview(underBoardSpacer)
